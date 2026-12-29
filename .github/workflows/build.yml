@@ -1,21 +1,49 @@
-name: Build AnimeRes
+
+name: Build AnimeRes VR
+
 on: [push, workflow_dispatch]
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -q AnimeRes_NEW.zip -d /tmp/new
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - run: gradle -p /tmp/new/AnimeResVR assembleDebug
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -oq AnimeResVR.zip -d /tmp/new
+          test -f /tmp/new/AnimeResVR/settings.gradle
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          gradle -p /tmp/new/AnimeResVR assembleDebug
+
+      - name: Verify APK
+        run: |
+          test -f /tmp/new/AnimeResVR/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp /tmp/new/AnimeResVR/app/build/outputs/apk/debug/app-debug.apk AnimeRes_NEW_${{ github.run_number }}.apk
-          gh release create new-${{ github.run_number }} AnimeRes_NEW_${{ github.run_number }}.apk --title "AnimeRes NEW ${{ github.run_number }}" --notes "New build"
+          cp /tmp/new/AnimeResVR/app/build/outputs/apk/debug/app-debug.apk AnimeResVR_${{ github.run_number }}.apk
+
+          gh release create build-${{ github.run_number }} AnimeResVR_${{ github.run_number }}.apk \
+            --title "AnimeRes VR Build ${{ github.run_number }}" \
+            --notes "New AnimeRes VR Android build"
