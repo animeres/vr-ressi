@@ -1,0 +1,18 @@
+name: Build AnimeRes NEW
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: for z in *.zip; do if [ -f "$z" ]; then unzip -qo "$z"; fi; done
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build
+        run: |
+          if [ -d AnimeResVR ]; then cd AnimeResVR; fi
+          gradle assembleDebug --stacktrace
+      - uses: actions/upload-ar
