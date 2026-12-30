@@ -1,5 +1,5 @@
 
-name: Build AnimeResVR_FIXED
+name: Build AnimeResVR
 
 on: [push, workflow_dispatch]
 
@@ -16,7 +16,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -oq AnimeResVR_FIXED.zip -d /tmp/new
+          unzip -oq AnimeResVR.zip -d /tmp/new
           test -f /tmp/new/AnimeResVR/settings.gradle
 
       - name: Setup Java
